@@ -970,7 +970,7 @@ function dayPanel(d, ci) {
     <label>Mon ressenti de la journée</label>
     <textarea data-ch="note" data-d="${d}" placeholder="Comment s'est passée ta journée ? Ce qui t'a fait du bien, ce qui t'a pesé…">${esc(dd.note || "")}</textarea>
     <label>Photo du jour</label>
-    ${dd.selfie ? `<div class="row" style="gap:12px"><div class="th" style="width:72px;height:72px;cursor:pointer" data-act="viewSelfie" data-d="${d}"><img src="${dd.selfie}" alt="Photo du jour"></div>${selfieBtn(d, "Changer")}</div>` : selfieBtn(d)}
+    ${dd.selfie ? `<div class="row" style="gap:12px"><div data-act="viewSelfie" data-d="${d}" style="width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--card2)"><img src="${dd.selfie}" alt="Photo du jour" style="width:72px;height:72px;object-fit:cover;display:block"></div>${selfieBtn(d, "Changer")}</div>` : selfieBtn(d)}
     <label>Mes données du jour</label>
     <div class="mini-in">
       <div><label>Pas</label><input type="number" inputmode="numeric" min="0" data-ch="dayval" data-d="${d}" data-k="steps" value="${dd.steps ?? ""}"></div>
