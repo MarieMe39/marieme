@@ -859,6 +859,7 @@ function viewHome() {
     <button class="btn ghost sm" data-act="addWater" data-v="125">${ico("drop")} +125 ml</button>
     <button class="btn ghost sm" data-act="addWater" data-v="250">${ico("drop")} +250 ml</button>
     <button class="btn ghost sm" data-act="tab" data-k="agenda">${ico("pen")} Mon ressenti</button>
+    ${selfieBtn(today())}
     <button class="btn ghost sm" data-act="healthImport">${ico("heart")} Importer Santé</button>
   </div></div>
 
@@ -941,6 +942,17 @@ function viewAgenda() {
 
   ${dayPanel(V.sel, ci)}`;
 }
+function selfieBtn(d, label) {
+  const ref = getDay(d).selfie;
+  return `<label class="btn ghost sm filebtn" style="margin:0">${ref && !label ? `<img src="${ref}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">` : ico("camera")} ${label || (ref ? "Photo du jour ✓" : "Photo du jour")}<input type="file" accept="image/*" capture="user" data-ch="selfie" data-d="${d}" hidden></label>`;
+}
+function selfieWall() {
+  const ds = Object.keys(S.days).filter(d => S.days[d].selfie).sort().reverse(), byM = {};
+  ds.forEach(d => (byM[d.slice(0, 7)] = byM[d.slice(0, 7)] || []).push(d));
+  return `<div class="row between"><h2 style="margin:0">Mes photos du jour</h2><button class="x" data-act="closeSheet">×</button></div>
+    ${Object.entries(byM).map(([m, list]) => `<div class="eyebrow" style="margin:16px 0 8px;text-transform:capitalize">${new Date(m + "-15").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${list.map(d => `<div class="ph" style="aspect-ratio:3/4;border-radius:10px" data-act="viewSelfie" data-d="${d}"><img src="${S.days[d].selfie}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><div class="cap" style="padding:4px 6px;font-size:11px"><b>${Number(d.slice(8))}</b></div></div>`).join("")}</div>`).join("")}`;
+}
 function dayPanel(d, ci) {
   const dd = getDay(d), ph = phaseOf(d, ci), isP = ci.set.has(d), evs = eventsOn(d);
   return `
@@ -957,6 +969,8 @@ function dayPanel(d, ci) {
     <div class="row wrap" style="gap:6px">${TAGS.map(t => `<span class="chip ${(dd.tags || []).includes(t) ? "on" : ""}" data-act="toggleTag" data-d="${d}" data-k="${esc(t)}">${esc(t)}</span>`).join("")}</div>
     <label>Mon ressenti de la journée</label>
     <textarea data-ch="note" data-d="${d}" placeholder="Comment s'est passée ta journée ? Ce qui t'a fait du bien, ce qui t'a pesé…">${esc(dd.note || "")}</textarea>
+    <label>Photo du jour</label>
+    ${dd.selfie ? `<div class="row" style="gap:12px"><div class="th" style="width:72px;height:72px;cursor:pointer" data-act="viewSelfie" data-d="${d}"><img src="${dd.selfie}" alt="Photo du jour"></div>${selfieBtn(d, "Changer")}</div>` : selfieBtn(d)}
     <label>Mes données du jour</label>
     <div class="mini-in">
       <div><label>Pas</label><input type="number" inputmode="numeric" min="0" data-ch="dayval" data-d="${d}" data-k="steps" value="${dd.steps ?? ""}"></div>
@@ -1753,6 +1767,8 @@ function viewProfil() {
   <div class="card"><h2>Apple Santé & Suunto</h2>
     <p class="sub" style="margin-top:0">Ton raccourci iPhone copie tes pas, ton sommeil et ton exercice du jour. Colle-les ici : les données restent sur ton appareil.</p>
     <button class="btn ghost" data-act="healthImport">${ico("heart")} Importer depuis Apple Santé</button></div>
+  <div class="card"><div class="row between"><h2 style="margin:0">Mes photos du jour</h2>${Object.values(S.days).some(x => x.selfie) ? `<button class="btn ghost sm" data-act="selfieWall">Voir (${Object.values(S.days).filter(x => x.selfie).length})</button>` : ""}</div>
+    <p class="sub" style="margin:6px 0 0">Une photo de toi par jour, depuis l'accueil. Retrouve-les ici pour voir ton évolution.</p></div>
   <div class="card"><h2>Photos & vidéos</h2>
     <p class="sub" style="margin-top:0">Rangées dans un coffre chiffré sur ton iPhone. Les vidéos gardent leur qualité d'origine.</p>
     <div id="stoInfo" class="faint">Calcul de l'espace…</div></div>
@@ -2048,6 +2064,10 @@ const ACT = {
   openIdea: el => { const x = S.ideas.find(i => i.id === el.dataset.id); if (x) openSheet(ideaSheet(x)); },
   ideasAll: () => { V.ideasAll = !V.ideasAll; render(); },
   delIdea: async el => { if (!(await ask("Retirer cette envie du mur ?", "Retirer"))) return; S.ideas = S.ideas.filter(i => i.id !== el.dataset.id); closeSheet(); save(); },
+  selfieWall: () => openSheet(selfieWall()),
+  viewSelfie: el => { const d = el.dataset.d; openSheet(`<div class="row between"><h2 style="margin:0;text-transform:capitalize">${fmtLong(d)}</h2><button class="x" data-act="closeSheet">×</button></div>${mediaView(getDay(d).selfie)}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="selfieWall">Toutes mes photos</button><span class="grow"></span><button class="btn danger sm" data-act="delSelfie" data-d="${d}">Supprimer</button></div>`); },
+  delSelfie: async el => { if (!(await ask("Supprimer la photo de ce jour ?", "Supprimer"))) return; const o = S.days[el.dataset.d]; if (o) delete o.selfie; closeSheet(); save(); },
   rmSPhoto: el => { draftSeance.photos.splice(Number(el.dataset.i), 1); $("#sphotos").innerHTML = thumbsHtml(); },
   galSort: el => { V.galSort = el.dataset.k; render(); },
   galYear: el => { V.galYear = el.dataset.k; render(); },
@@ -2270,6 +2290,10 @@ document.addEventListener("change", async e => {
     $("#sheet .sheet").innerHTML = itemForm(draftItem);
   }
   else if (k === "ficheFile") { const f = el.files[0]; if (f) el.closest("form").data.value = await f.text(); }
+  else if (k === "selfie") {
+    const f = el.files[0], d = el.dataset.d; el.value = ""; if (!f) return;
+    try { const ref = await storeImage(f); setDay(d, { selfie: ref }); save(); toast("Photo du jour enregistrée ✓"); } catch (err) { toast("Photo illisible"); }
+  }
   else if (k === "addIdeas") {
     const files = [...el.files]; el.value = ""; if (!files.length) return;
     const refs = await storeFiles(files);
