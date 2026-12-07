@@ -773,7 +773,7 @@ function render() {
   if (!S) return;
   document.documentElement.dataset.theme = S.settings.theme;
   const y = window.scrollY;
-  $("#main").innerHTML = V.cat ? (V.disc ? viewDisc() : viewCat()) : ({ home: viewHome, agenda: viewAgenda, stats: viewStats, profil: viewProfil })[V.tab]();
+  $("#main").innerHTML = V.gallery ? viewGallery() : V.cat ? (V.disc ? viewDisc() : viewCat()) : ({ home: viewHome, agenda: viewAgenda, stats: viewStats, profil: viewProfil })[V.tab]();
   renderTabs();
   window.scrollTo(0, y);
   if (V.tab === "profil" && !V.cat) fillStorage();
@@ -880,9 +880,10 @@ function viewHome() {
 
   ${(() => { const qs = S.media.flatMap(m => (m.quotes || []).map(q => ({ ...q, m }))); if (!qs.length) return ""; const q = qs[Math.floor(Date.now() / 86400000) % qs.length];
     return `<div class="card savoir"><span class="tag">Citation du jour</span><p style="font-size:17px;line-height:1.45;margin:8px 0 4px">« ${esc(q.title)} »</p><div class="faint">${esc(q.m.title)}${q.m.author ? " · " + esc(q.m.author) : ""}</div></div>`; })()}
-  <div class="row between"><div class="eyebrow">Mon espace</div><span class="faint" style="margin-top:16px">Maintiens appuyé pour déplacer</span></div>
+  <div class="row between"><div class="eyebrow">Mon espace</div><button class="btn ghost sm" style="margin-top:14px" data-act="openGallery">${ico("camera")} Galerie</button></div>
   <div class="cats" data-sortbox="cats">${ordered(CATS, S.settings.catOrder).map(c => `<button class="cat" data-act="openCat" data-k="${c.id}" data-sort="${c.id}">
-    <div class="ibox">${ico(c.icon)}</div><div class="n">${c.name}</div><div class="c">${catCount(c)}</div></button>`).join("")}</div>`;
+    <div class="ibox">${ico(c.icon)}</div><div class="n">${c.name}</div><div class="c">${catCount(c)}</div></button>`).join("")}</div>
+  <div class="faint" style="text-align:center;margin-top:10px;font-size:12px">Maintiens appuyé sur une catégorie pour la déplacer</div>`;
 }
 
 /* =========================================================
@@ -945,6 +946,36 @@ function viewAgenda() {
 function selfieBtn(d, label) {
   const ref = getDay(d).selfie;
   return `<label class="btn ghost sm filebtn" style="margin:0">${ref && !label ? `<img src="${ref}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">` : ico("camera")} ${label || (ref ? "Photo du jour ✓" : "Photo du jour")}<input type="file" accept="image/*" data-ch="selfie" data-d="${d}" hidden></label>`;
+}
+// Galerie générale : toutes les photos de l'appli au même endroit
+const GKINDS = [["all", "Tout"], ["act", "Activités"], ["voyage", "Voyages"], ["proj", "Projets"], ["inspi", "Inspirations"], ["jour", "Photos du jour"]];
+function allPhotos() {
+  const out = [], add = (refs, k, date, title, sub) => (refs || []).forEach(src => src && out.push({ src, k, date: date || "", title: title || "", sub: sub || "" }));
+  for (const e of S.events) add(e.photos, "act", e.date, e.title, [CAT[e.cat]?.name, e.place].filter(Boolean).join(" · "));
+  for (const c of CATS) for (const it of S.library[c.id] || []) {
+    if (it.kind === "discipline") { add(it.photos, "proj", "", it.title, c.name); add(it.inspi, "inspi", "", it.title, "Inspiration"); (it.goals || []).forEach(g => add(g.photos, "inspi", "", g.title, it.title)); }
+    else if (!["cadeau", "materiel"].includes(it.kind)) add(it.photos || (it.photo ? [it.photo] : []), it.kind === "souvenir" ? "voyage" : "proj", it.date, it.title, c.name);
+  }
+  const T = S.travel || {};
+  (T.trips || []).forEach(t => add(t.photos, "voyage", t.start || t.doneDate, t.title, t.place));
+  (T.moments || []).forEach(m => add(m.photos, m.done ? "voyage" : "inspi", m.doneDate, m.title, m.done ? m.donePlace : "Moment à vivre"));
+  (T.wishes || []).forEach(w => add(w.photos, "inspi", "", w.title, "Envie de voyage"));
+  (S.life.projects || []).forEach(p => add(p.photos, "proj", "", p.title, "Goals"));
+  for (const d of Object.keys(S.days)) if (S.days[d].selfie) add([S.days[d].selfie], "jour", d, "Photo du jour", "");
+  return out;
+}
+function viewGallery() {
+  const GK = V.gk || "all", all = allPhotos(), n = k => all.filter(p => p.k === k).length;
+  const list = all.filter(p => GK === "all" ? p.k !== "jour" : p.k === GK).sort((a, b) => (b.date || "0").localeCompare(a.date || "0"));
+  window.GAL = list;
+  const groups = [];
+  list.forEach((p, i) => { const g = p.date ? p.date.slice(0, 7) : "sans"; if (!groups.length || groups.at(-1)[0] !== g) groups.push([g, []]); groups.at(-1)[1].push(i); });
+  return `<div class="row between"><button class="btn icon" data-act="closeGallery">‹ Retour</button></div>
+  <div class="row" style="margin-top:14px"><div class="ibox">${ico("camera")}</div><h1>Galerie</h1></div>
+  <div class="row wrap" style="gap:6px;margin:12px 0">${GKINDS.map(([k, l]) => { const c = k === "all" ? all.length - n("jour") : n(k); return `<span class="chip ${GK === k ? "on" : ""}" data-act="galK" data-k="${k}">${l}${c ? ` <small>${c}</small>` : ""}</span>`; }).join("")}</div>
+  ${list.length ? groups.map(([g, idx]) => `<div class="eyebrow" style="margin:18px 0 8px">${g === "sans" ? "Sans date" : new Date(g + "-15").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${idx.map(i => `<div class="ph" style="aspect-ratio:1;border-radius:10px" data-act="galOpen" data-i="${i}"><img src="${list[i].src}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>`).join("")}</div>`).join("")
+    : `<div class="card"><div class="empty">${GK === "jour" ? "Aucune photo du jour pour l'instant : ajoute-la depuis l'accueil." : "Les photos de tes séances, voyages, projets et inspirations apparaîtront ici."}</div></div>`}`;
 }
 function selfieWall() {
   const ds = Object.keys(S.days).filter(d => S.days[d].selfie).sort().reverse(), byM = {};
@@ -1978,7 +2009,7 @@ async function fillStorage() {
 let draftItem = null;
 const findItem = id => { for (const c of CATS) { const it = (S.library[c.id] || []).find(x => x.id === id); if (it) return [c.id, it]; } return [null, null]; };
 const ACT = {
-  tab: el => { V.tab = el.dataset.k; V.cat = null; render(); window.scrollTo(0, 0); },
+  tab: el => { V.tab = el.dataset.k; V.cat = null; V.gallery = false; render(); window.scrollTo(0, 0); },
   editStat: el => statSheet(el.dataset.k),
   addWater: el => { const t = today(); setDay(t, { water: (Number(getDay(t).water) || 0) + Number(el.dataset.v) }); save(); toast("Eau ajoutée"); },
   toggleTodo: el => { const x = S.todos.find(x => x.id === el.dataset.id); x.done = !x.done; x.doneDate = x.done ? today() : null; if (!x.done && x.date < today()) x.date = today(); save(); },
@@ -2065,6 +2096,11 @@ const ACT = {
   ideasAll: () => { V.ideasAll = !V.ideasAll; render(); },
   delIdea: async el => { if (!(await ask("Retirer cette envie du mur ?", "Retirer"))) return; S.ideas = S.ideas.filter(i => i.id !== el.dataset.id); closeSheet(); save(); },
   selfieWall: () => openSheet(selfieWall()),
+  openGallery: () => { V.gallery = true; render(); window.scrollTo(0, 0); },
+  closeGallery: () => { V.gallery = false; render(); window.scrollTo(0, 0); },
+  galK: el => { V.gk = el.dataset.k; render(); },
+  galOpen: el => { const p = (window.GAL || [])[Number(el.dataset.i)]; if (!p) return;
+    openSheet(`<div class="row between"><div><h2 style="margin:0">${esc(p.title)}</h2><div class="faint">${[p.date ? fmtShort(p.date) + " " + p.date.slice(0, 4) : "", esc(p.sub)].filter(Boolean).join(" · ")}</div></div><button class="x" data-act="closeSheet">×</button></div>${mediaView(p.src)}`); },
   viewSelfie: el => { const d = el.dataset.d; openSheet(`<div class="row between"><h2 style="margin:0;text-transform:capitalize">${fmtLong(d)}</h2><button class="x" data-act="closeSheet">×</button></div>${mediaView(getDay(d).selfie)}
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="selfieWall">Toutes mes photos</button><span class="grow"></span><button class="btn danger sm" data-act="delSelfie" data-d="${d}">Supprimer</button></div>`); },
   delSelfie: async el => { if (!(await ask("Supprimer la photo de ce jour ?", "Supprimer"))) return; const o = S.days[el.dataset.d]; if (o) delete o.selfie; closeSheet(); save(); },
