@@ -944,7 +944,7 @@ function viewAgenda() {
 }
 function selfieBtn(d, label) {
   const ref = getDay(d).selfie;
-  return `<label class="btn ghost sm filebtn" style="margin:0">${ref && !label ? `<img src="${ref}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">` : ico("camera")} ${label || (ref ? "Photo du jour ✓" : "Photo du jour")}<input type="file" accept="image/*" capture="user" data-ch="selfie" data-d="${d}" hidden></label>`;
+  return `<label class="btn ghost sm filebtn" style="margin:0">${ref && !label ? `<img src="${ref}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover">` : ico("camera")} ${label || (ref ? "Photo du jour ✓" : "Photo du jour")}<input type="file" accept="image/*" data-ch="selfie" data-d="${d}" hidden></label>`;
 }
 function selfieWall() {
   const ds = Object.keys(S.days).filter(d => S.days[d].selfie).sort().reverse(), byM = {};
