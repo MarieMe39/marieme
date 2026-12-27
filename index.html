@@ -720,6 +720,15 @@ const QUOTES = [
 ];
 // Fiches « Recherches » (méthode Feynman : simple, imagé, puis l'essentiel, des exemples, et une phrase pour retenir)
 const RECH = [
+ { id: "sophismes", t: "Les sophismes", tag: "Logique & argumentation",
+   simple: "Un sophisme, c'est un raisonnement qui a l'air logique mais qui triche. Comme un tour de magie : tout semble cohérent, mais l'argument te fait regarder ailleurs pendant que la vraie question disparaît.",
+   sec: [
+    ["D'où ça vient", ["Les sophistes étaient des professeurs d'éloquence de la Grèce antique, payés pour apprendre à convaincre. Platon et Socrate leur reprochaient de chercher à gagner le débat plutôt qu'à trouver la vérité.", "Aristote a été l'un des premiers à classer ces raisonnements trompeurs, dans « Les Réfutations sophistiques »."]],
+    ["Les plus courants", ["L'homme de paille : déformer la position de l'autre en une version caricaturale, plus facile à attaquer. « Tu veux réduire la viande ? Donc tu veux interdire les barbecues. »", "L'attaque personnelle (ad hominem) : s'en prendre à la personne au lieu de son argument. « Tu n'as pas fait d'études, ton avis ne compte pas. »", "Le faux dilemme : présenter deux choix comme les seuls possibles. « Soit tu es avec moi, soit tu es contre moi. »", "La pente glissante : prétendre qu'un premier pas mènera forcément à une catastrophe, sans le démontrer.", "L'appel à la majorité : « tout le monde le fait, donc c'est bien ».", "L'appel à l'autorité : une célébrité ou un expert hors de son domaine le dit, donc c'est vrai.", "La généralisation hâtive : tirer une règle d'un ou deux cas.", "Le « après, donc à cause de » : croire que parce qu'un événement suit un autre, il en est la conséquence.", "Le hareng rouge : changer de sujet pour détourner l'attention."]],
+    ["Comment répondre", ["Reformuler calmement : « Ce n'est pas ce que j'ai dit. Ce que je dis, c'est… »", "Nommer le procédé sans agresser : « On parle de l'idée ou de moi ? »", "Ramener à la question de départ."]]],
+   ex: ["Une pub : « 9 personnes sur 10 l'utilisent » (appel à la majorité).", "En débat politique, répondre à une critique en attaquant le passé de l'adversaire (ad hominem)."],
+   me: ["Repérer un sophisme dans une discussion, c'est déjà reprendre le contrôle du débat.", "Vérifie aussi tes propres raisonnements : on en commet tous, surtout quand on est ému."],
+   one: "Un bon argument parle de l'idée, pas de la personne, et ne déforme pas ce que l'autre a dit." },
  { id: "stoicisme", t: "Le stoïcisme", tag: "Philosophie",
    simple: "Imagine que tu es dans un bateau. Tu ne commandes pas le vent, mais tu commandes ta voile. Le stoïcisme, c'est l'art de mettre toute ton énergie sur la voile, et aucune à râler contre le vent.",
    sec: [
@@ -796,6 +805,12 @@ function quoteOfDay(t) {
   return q;
 }
 const quoteCard = (t, extra = "") => { const [q, a] = quoteOfDay(t); return `<div class="card savoir"><span class="tag">Citation du jour</span><p style="font-size:18px;line-height:1.45;margin:8px 0 6px">« ${esc(q)} »</p><div class="faint">— ${esc(a)}</div>${extra}</div>`; };
+// La citation du jour est rangée dans Développement perso › Citations
+function archiveQuote() {
+  const t = today(), [q, a] = quoteOfDay(t); S.quoteLog = S.quoteLog || [];
+  if (S.quoteLog.some(x => x.date === t)) return false;
+  S.quoteLog.push({ id: uid(), q, a, date: t }); return true;
+}
 function wordOfDay(t) {
   S.picks = S.picks || {}; const p = S.picks[t] = S.picks[t] || {};
   let v = p.v && VOCAB.find(x => x.w === p.v);
@@ -1029,7 +1044,7 @@ function defaults() {
     v: 1,
     profile: { name: "", birth: "", height: "", weight: "", goalSteps: 8000, goalSleep: 8, goalTraining: 30, goalWater: 2000, cycleLen: 28 },
     settings: { theme: "dark", autoLock: 5 },
-    days: {}, todos: [], events: [], cycle: { days: [] }, library: {}, savoir: {}, vocab: [], picks: {}, research: [], rechRead: {},
+    days: {}, todos: [], events: [], cycle: { days: [] }, library: {}, savoir: {}, vocab: [], picks: {}, research: [], rechRead: {}, quoteLog: [], myQuotes: [], bucket: [],
     life: { projects: [], wishes: [], strengths: [], weaknesses: [], evolutions: [] }, health: { meals: [], goals: [], shop: [] }, media: [], ideas: [], learn: { fiches: [] }, travel: { trips: [], wishes: [], moments: [] },
   };
 }
@@ -1296,7 +1311,7 @@ function viewHome() {
     <div class="faint" style="margin-top:8px">${nRead} savoir${nRead > 1 ? "s" : ""} appris au total · retrouve-les tous dans Culture générale</div>
   </div>
 
-  ${quoteCard(t)}
+  ${quoteCard(t, `<button class="btn ghost sm" style="margin-top:10px" data-act="openQuotes">Mes citations (${(S.quoteLog || []).length + (S.myQuotes || []).length})</button>`)}
   <div class="row between"><div class="eyebrow">Mon espace</div></div>
   <div class="cats" data-sortbox="cats">${ordered(CATS, S.settings.catOrder).map(c => `<button class="cat" data-act="openCat" data-k="${c.id}" data-sort="${c.id}">
     <div class="ibox">${ico(c.icon)}</div><div class="n">${c.name}</div><div class="c">${catCount(c)}</div></button>`).join("")}</div>
@@ -1668,15 +1683,23 @@ function traceSvg(track, W = 46, H = 46, cls = "trace") {
 }
 const catHeader = (c, right = "") => `<div class="row between"><button class="btn icon" data-act="closeCat">‹ Retour</button>${right}</div>
   <div class="row" style="margin-top:14px"><div class="ibox">${ico(c.icon)}</div><h1>${c.name}</h1></div>`;
+function bucketCard() {
+  const B = S.bucket || [], n = B.filter(x => x.done).length, L = [...B.filter(x => !x.done), ...B.filter(x => x.done)];
+  const show = V.bkAll ? L : L.slice(0, 6);
+  return `<div class="card" style="margin-top:14px"><div class="sec-h"><h2>${ico("spark")} Bucket list</h2><span class="badge">${n}/${B.length} vécus</span></div>
+    ${B.length ? `<div class="prog" style="margin:0 0 8px"><i style="width:${Math.round(n / B.length * 100)}%"></i></div>` + subLines("root", "bucket", show, { check: true, win: true }) + (L.length > 6 ? `<button class="btn ghost sm" style="margin-top:8px" data-act="bkAll">${V.bkAll ? "Voir moins" : `Tout voir (${L.length})`}</button>` : "") : `<div class="empty">Tes défis et expériences à vivre (ou déjà vécues !).</div>`}
+    <form class="subform" data-form="addSub" data-scope="root" data-list="bucket"><input name="t" placeholder="Ex. Saut en parapente" autocomplete="off"><input name="n" placeholder="Âge, année…" autocomplete="off"><button class="btn" aria-label="Ajouter">${ico("plus")}</button></form></div>`;
+}
 function viewDiscList() {
   const c = CAT[V.cat], L = LABELS[c.id], items = (S.library[c.id] || []).filter(x => x.kind === "discipline"), others = (S.library[c.id] || []).filter(x => x.kind !== "discipline");
   return `${catHeader(c, `<button class="btn sm hl" data-act="newItem">${ico("plus")} ${L.add}</button>`)}
+  ${c.id === "sport" ? bucketCard() : ""}
   <div class="faint" style="margin-top:10px">Maintiens une carte appuyée pour la déplacer.</div>
   <div class="dgrid" style="margin-top:10px" data-sortbox="disc:${c.id}">${items.map(it => {
     const done = seancesOf(it.id).filter(e => e.done), last = done.map(e => e.date).sort().pop();
     const mins = done.reduce((a, e) => a + (Number(e.duration) || 0), 0);
     return `<button class="dcard" data-act="openDisc" data-id="${it.id}" data-sort="${it.id}"><div class="row between"><div class="ibox">${ico(c.icon)}</div>${it.status ? `<span class="badge">${esc(it.status)}</span>` : ""}</div><div class="t">${esc(it.title)}</div>
-      <div class="faint">${done.length} ${L.one.toLowerCase()}${done.length > 1 ? "s" : ""}${mins ? " · " + fmtDur(mins) : ""}</div>
+      <div class="faint">${done.length + (it.past || []).length} ${L.one.toLowerCase()}${done.length + (it.past || []).length > 1 ? "s" : ""}${mins ? " · " + fmtDur(mins) : ""}</div>
       <div class="faint">${last ? "Dernière : " + fmtShort(last) : "Rien encore"}</div></button>`;
   }).join("") || `<div class="empty" style="grid-column:1/-1">Commence avec « ${L.add} ».</div>`}</div>
   ${others.length ? `<div class="eyebrow">Autres éléments</div><div class="card">${others.map(x => `<div class="item" data-act="editItem" data-id="${x.id}"><div class="ibox">${ico(KINDS[x.kind]?.i)}</div><div class="grow"><div style="font-weight:600">${esc(x.title)}</div><div class="faint">${KINDS[x.kind]?.n || ""}</div></div></div>`).join("")}</div>` : ""}`;
@@ -1684,7 +1707,7 @@ function viewDiscList() {
 function subLines(scope, list, items, opt = {}) {
   return items.map(g => `<div class="line">
     ${opt.check ? `<button class="check ${g.done ? "on" : ""}" data-act="toggleSub" data-scope="${scope}" data-list="${list}" data-id="${g.id}" aria-label="Fait">${g.done ? "✓" : ""}</button>` : ""}
-    <div class="grow" ${opt.open ? `data-act="openEnt" data-kind="${opt.open}" data-id="${g.id}" style="cursor:pointer;${g.done ? "color:var(--faint)" : ""}"` : `style="${g.done ? "text-decoration:line-through;color:var(--faint)" : ""}"`}>${opt.dateFirst && g.date ? `<div class="faint">${fmtShort(g.date)} ${g.date.slice(0, 4)}</div>` : ""}<div style="font-weight:500">${esc(g.title)}${!opt.dateFirst && g.date ? ` <span class="faint">· ${fmtShort(g.date)}</span>` : ""}</div>${g.note && !opt.open ? `<div class="faint">${esc(g.note)}</div>` : ""}${opt.open && ((g.photos || []).length || (g.links || []).length || g.done) ? `<div class="faint">${[g.done ? "réalisé ✓" : "", (g.photos || []).length ? (g.photos || []).length + " photo(s)" : "", (g.links || []).length ? (g.links || []).length + " lien(s)" : ""].filter(Boolean).join(" · ")}</div>` : ""}</div>
+    <div class="grow" ${opt.open ? `data-act="openEnt" data-kind="${opt.open}" data-id="${g.id}" style="cursor:pointer;${g.done ? "color:var(--faint)" : ""}"` : `style="${g.done && !opt.win ? "text-decoration:line-through;color:var(--faint)" : ""}"`}>${opt.dateFirst && g.date ? `<div class="faint">${fmtShort(g.date)} ${g.date.slice(0, 4)}</div>` : ""}<div style="font-weight:500">${esc(g.title)}${!opt.dateFirst && g.date ? ` <span class="faint">· ${fmtShort(g.date)}</span>` : ""}</div>${g.note && !opt.open ? `<div class="faint">${esc(g.note)}</div>` : ""}${opt.open && ((g.photos || []).length || (g.links || []).length || g.done) ? `<div class="faint">${[g.done ? "réalisé ✓" : "", (g.photos || []).length ? (g.photos || []).length + " photo(s)" : "", (g.links || []).length ? (g.links || []).length + " lien(s)" : ""].filter(Boolean).join(" · ")}</div>` : ""}</div>
     ${opt.open && g.photos?.[0] ? `<img src="${g.photos[0]}" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">` : ""}
     ${opt.own ? `<span class="chip ${g.owned ? "on" : ""}" data-act="toggleSub" data-scope="${scope}" data-list="${list}" data-id="${g.id}">${g.owned ? "Possédé" : "À acheter"}</span>` : ""}
     <button class="x" data-act="delSub" data-scope="${scope}" data-list="${list}" data-id="${g.id}" aria-label="Supprimer">×</button></div>`).join("");
@@ -1693,6 +1716,15 @@ function subCard(scope, list, items, title, icon, ph, empty, opt = {}) {
   return `<div class="card"><div class="sec-h"><h2>${ico(icon)} ${title}</h2>${items.length ? `<span class="badge">${items.length}</span>` : ""}</div>
     ${items.length ? subLines(scope, list, items, opt) : `<div class="empty">${empty}</div>`}
     <form class="subform" data-form="addSub" data-scope="${scope}" data-list="${list}"><input name="t" placeholder="${ph}" autocomplete="off">${opt.dateField ? `<input name="d" type="date" ${opt.dateToday ? `value="${today()}"` : ""}>` : opt.noteField ? `<input name="n" placeholder="${opt.noteField}" autocomplete="off">` : "<span></span>"}<button class="btn" aria-label="Ajouter">${ico("plus")}</button></form></div>`;
+}
+// Sorties passées : souvenirs notés avec juste une année, sans séance détaillée
+function pastCard(it, L) {
+  const P = (it.past || []).slice().sort((a, b) => (b.note || "").localeCompare(a.note || ""));
+  if (!P.length && !["sport", "manuel"].includes(V.cat)) return "";
+  const years = [...new Set(P.map(x => (x.note || "").match(/\d{4}/)?.[0] || ""))];
+  return `<div class="card"><div class="sec-h"><h2>${ico("pin")} Mes ${L.one.toLowerCase()}s passées</h2>${P.length ? `<span class="badge">${P.length}</span>` : ""}</div>
+    ${P.length ? years.map(y => `<div class="eyebrow" style="margin:10px 0 2px">${y || "Sans année"}</div>` + subLines("disc", "past", P.filter(x => ((x.note || "").match(/\d{4}/)?.[0] || "") === y).map(x => ({ ...x, note: (x.note || "").replace(y, "").replace(/^[\s,·-]+|[\s,·-]+$/g, "") }))) ).join("") : `<div class="empty">Tes souvenirs d'avant MarieMe : un lieu et une année suffisent.</div>`}
+    <form class="subform" data-form="addSub" data-scope="disc" data-list="past"><input name="t" placeholder="Ex. Lac blanc" autocomplete="off"><input name="n" placeholder="Année" inputmode="numeric" autocomplete="off"><button class="btn" aria-label="Ajouter">${ico("plus")}</button></form></div>`;
 }
 function viewDisc() {
   const c = CAT[V.cat], L = LABELS[c.id], it = (S.library[c.id] || []).find(x => x.id === V.disc);
@@ -1740,6 +1772,7 @@ function viewDisc() {
       ${(e.photos || []).length ? `<span class="badge">${(e.photos || []).length} ph.</span>` : ""}</div>`).join("") : `<div class="empty">Rien pour l'instant. Ajoute une ${L.one.toLowerCase()}, ou coche l'activité dans ton agenda une fois faite.</div>`}
   </div>
 
+  ${pastCard(it, L)}
   <div class="card"><div class="sec-h"><h2>${ico("camera")} Galerie</h2>
       <div class="seg"><button class="${V.galSort === "desc" ? "on" : ""}" data-act="galSort" data-k="desc">Récentes</button><button class="${V.galSort === "asc" ? "on" : ""}" data-act="galSort" data-k="asc">Anciennes</button></div></div>
     <div class="row wrap" style="gap:6px;margin:6px 0 10px">${[["all", "Toutes", photos.length], ["photos", c.id === "sport" ? "Mes photos" : "Projet", nK("photos")], ["seance", L.one + "s", nK("seance")], ["inspi", "Inspirations", nK("inspi")]].map(([k, n, nb]) => `<span class="chip ${GK === k ? "on" : ""}" data-act="galKind" data-k="${k}">${n}${nb ? ` <small>${nb}</small>` : ""}</span>`).join("")}</div>
@@ -1922,6 +1955,14 @@ function ideaSheet(x) {
 }
 // Recherches : fiches thématiques (prêtes + les tiennes)
 const allRech = () => [...RECH.map(r => ({ ...r, builtin: true })), ...(S.research || [])];
+function quotesBlock() {
+  const L = (S.quoteLog || []).slice().sort((a, b) => b.date.localeCompare(a.date)), show = V.qAll ? L : L.slice(0, 8);
+  return `${subCard("root", "myQuotes", S.myQuotes || [], "Mes citations", "chat", "Une phrase qui t'a marquée…", "Les phrases que tu veux garder : livres, films, conversations…", { noteField: "Source (film, livre, personne…)" })}
+  <div class="card" id="qlog"><div class="sec-h"><h2>${ico("spark")} Citations du jour</h2><span class="badge">${L.length}</span></div>
+    ${L.length ? show.map(x => `<div class="line"><div class="grow"><div style="font-weight:500">« ${esc(x.q)} »</div><div class="faint">${esc(x.a)} · ${fmtShort(x.date)} ${x.date.slice(0, 4)}</div></div></div>`).join("")
+      + (L.length > 8 ? `<button class="btn ghost sm" style="margin-top:8px" data-act="qAll">${V.qAll ? "Voir moins" : `Tout voir (${L.length})`}</button>` : "")
+      : `<div class="empty">Chaque citation du jour est rangée ici.</div>`}</div>`;
+}
 function researchBlock() {
   const L = allRech(), nR = L.filter(r => S.rechRead?.[r.id]).length;
   return `<div class="card"><div class="sec-h"><h2>${ico("search")} Recherches</h2><button class="btn ghost sm" data-act="newRech">${ico("plus")} Fiche</button></div>
@@ -1960,8 +2001,9 @@ function viewMedia() {
     <span class="chip ${V.mType === "all" ? "on" : ""}" data-act="mType" data-k="all">Tout</span>
     ${Object.entries(MTYPES).map(([k, n]) => `<span class="chip ${V.mType === k ? "on" : ""}" data-act="mType" data-k="${k}">${n}s</span>`).join("")}
     <span class="chip ${V.mType === "recherche" ? "on" : ""}" data-act="mType" data-k="recherche">Recherches</span>
+    <span class="chip ${V.mType === "citations" ? "on" : ""}" data-act="mType" data-k="citations">Citations</span>
   </div>
-  ${V.mType === "recherche" ? researchBlock() : `<div class="seg" style="margin-bottom:6px"><button class="${V.mStatus === "all" ? "on" : ""}" data-act="mStatus" data-k="all">Tous</button>${Object.entries(MSTATUS).map(([k, n]) => `<button class="${V.mStatus === k ? "on" : ""}" data-act="mStatus" data-k="${k}">${n}</button>`).join("")}</div>
+  ${V.mType === "recherche" ? researchBlock() : V.mType === "citations" ? quotesBlock() : `<div class="seg" style="margin-bottom:6px"><button class="${V.mStatus === "all" ? "on" : ""}" data-act="mStatus" data-k="all">Tous</button>${Object.entries(MSTATUS).map(([k, n]) => `<button class="${V.mStatus === k ? "on" : ""}" data-act="mStatus" data-k="${k}">${n}</button>`).join("")}</div>
   <div class="card">${list.length ? `<div class="gal">${list.map(m => photoTile(m.photos?.[0], m.title, `${MTYPES[m.type]}${m.author ? " · " + esc(m.author) : ""}${m.rating ? `<div>${stars(m.rating)}</div>` : ""}`, "openMedia", m.id)).join("")}</div>`
     : `<div class="empty">Ajoute tes livres, films et séries : résumé, photos, et les citations que tu veux retenir.</div>`}</div>`}
   ${legacy.length ? `<div class="eyebrow">Autres éléments</div><div class="card">${legacy.map(x => `<div class="item" data-act="editItem" data-id="${x.id}"><div class="ibox">${ico(KINDS[x.kind]?.i)}</div><div class="grow"><div style="font-weight:600">${esc(x.title)}</div><div class="faint">${KINDS[x.kind]?.n || ""}</div></div></div>`).join("")}</div>` : ""}`;
@@ -1998,6 +2040,7 @@ function mediaDetail(m) {
     <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn ghost" data-act="editMedia" data-id="${m.id}">${ico("pen")} Modifier</button></div>`;
 }
 function getSub(scope, list) {
+  if (scope === "root") return [S, list];
   if (scope === "life") return [S.life, list];
   if (scope === "health") return [S.health, list];
   if (scope === "media") return [S.media.find(m => m.id === V.media), list];
@@ -2157,7 +2200,7 @@ const ENT = {
   goal:   { name: "Objectif", list: () => findItem(V.disc)[1].goals, photos: "Inspirations, patrons, plans", links: true,
             fields: [["title", "Objectif", "text", 1], ["date", "Échéance", "date"], ["note", "Notes, mesures, idées", "textarea"]] },
   trip:   { name: "Voyage", list: () => S.travel.trips, photos: "Photos du voyage", links: true,
-            fields: [["title", "Destination / nom du voyage", "text", 1], ["place", "Pays, région", "text"], ["start", "Du", "date"], ["end", "Au", "date"], ["note", "Carnet de voyage", "textarea"]] },
+            fields: [["title", "Destination / nom du voyage", "text", 1], ["place", "Lieux, régions", "text"], ["start", "Du", "date"], ["end", "Au", "date"], ["year", "Ou juste l'année", "text"], ["note", "Carnet de voyage", "textarea"]] },
   wish:   { name: "Envie de voyage", list: () => S.travel.wishes, photos: "Photos d'inspiration", links: true,
             fields: [["title", "Destination", "text", 1], ["place", "Pays, région", "text"], ["season", "Meilleure période", "text"], ["budget", "Budget estimé (€)", "number"], ["note", "Idées, itinéraire, envies sur place", "textarea"]] },
   moment: { name: "Moment à vivre", list: () => S.travel.moments, photos: "Inspirations", links: true,
@@ -2201,14 +2244,15 @@ const findEnt = (kind, id) => ENT[kind].list().find(x => x.id === id);
 
 function viewTravel() {
   const T = S.travel, tab = V.tTab;
-  const trips = T.trips.slice().sort((a, b) => (b.start || "").localeCompare(a.start || ""));
+  const tk = o => o.start || (String(o.year || "").match(/\d{4}/g) || []).pop() || "";
+  const trips = T.trips.slice().sort((a, b) => tk(b).localeCompare(tk(a)) || (a.title || "").localeCompare(b.title || ""));
   const wishes = T.wishes.filter(w => !w.done), todo = T.moments.filter(m => !m.done), lived = T.moments.filter(m => m.done).sort((a, b) => (b.doneDate || "").localeCompare(a.doneDate || ""));
   const legacy = S.library.voyage || [];
   const tile = (o, kind, sub) => photoTile(o.photos?.[0], o.title, sub, "openEnt", o.id).replace('data-act="openEnt"', `data-act="openEnt" data-kind="${kind}"`);
   const addKind = tab === "trips" ? "trip" : tab === "wishes" ? "wish" : "moment";
   return `${catHeader(CAT.voyage, `<button class="btn sm hl" data-act="newEnt" data-kind="${addKind}">${ico("plus")} ${tab === "trips" ? "Voyage" : tab === "wishes" ? "Envie" : "Moment"}</button>`)}
   <div class="seg" style="margin-top:14px"><button class="${tab === "trips" ? "on" : ""}" data-act="tTab" data-k="trips">Réalisés · ${trips.length}</button><button class="${tab === "wishes" ? "on" : ""}" data-act="tTab" data-k="wishes">Envies · ${wishes.length}</button><button class="${tab === "moments" ? "on" : ""}" data-act="tTab" data-k="moments">Moments · ${todo.length + lived.length}</button></div>
-  ${tab === "trips" ? `<div class="card">${trips.length ? `<div class="gal">${trips.map(o => tile(o, "trip", `${o.place ? esc(o.place) : ""}${o.start ? `${o.place ? " · " : ""}${fmtShort(o.start)} ${o.start.slice(0, 4)}` : ""}`)).join("")}</div>`
+  ${tab === "trips" ? `<div class="card">${trips.length ? `<div class="gal">${trips.filter(o => o.photos?.length).map(o => tile(o, "trip", [o.place ? esc(o.place) : "", o.start ? `${fmtShort(o.start)} ${o.start.slice(0, 4)}` : o.year ? esc(o.year) : ""].filter(Boolean).join(" · "))).join("")}</div>${trips.filter(o => !o.photos?.length).map(o => `<div class="item" data-act="openEnt" data-kind="trip" data-id="${o.id}"><div class="ibox">${ico("globe")}</div><div class="grow"><div style="font-weight:600">${esc(o.title)}</div><div class="faint">${[o.place, o.start ? o.start.slice(0, 4) : o.year].filter(Boolean).map(esc).join(" · ")}</div></div></div>`).join("")}`
       : `<div class="empty">Tes voyages réalisés, avec leurs dates, ton carnet et tes photos.</div>`}</div>` : ""}
   ${tab === "wishes" ? `<div class="card">${wishes.length ? wishes.map(o => `<div class="item" data-act="openEnt" data-kind="wish" data-id="${o.id}">${o.photos?.[0] ? `<img src="${o.photos[0]}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover">` : `<div class="ibox">${ico("compass")}</div>`}
       <div class="grow"><div style="font-weight:600">${esc(o.title)}</div><div class="faint">${[o.place, o.season, o.budget ? `≈ ${nf(o.budget)} €` : ""].filter(Boolean).map(esc).join(" · ")}</div></div></div>`).join("")
@@ -2260,7 +2304,8 @@ function viewProfil() {
     <p class="sub" style="margin-top:0">${KEY ? "Le fichier est <b>chiffré avec ton code</b> : sans lui, personne ne peut le lire." : "Crée un code pour pouvoir faire une sauvegarde chiffrée."} Range-le dans Fichiers (iCloud Drive) ou sur ton PC. <b>Si tu supprimes l'icône MarieMe de l'écran d'accueil, tout ce qu'elle contient est effacé</b> : seule ta sauvegarde te permettra de tout retrouver.</p>
     <div class="faint" style="margin-bottom:10px">Dernière sauvegarde : ${S.settings.lastBackup ? `${fmtShort(S.settings.lastBackup)} ${S.settings.lastBackup.slice(0, 4)}` : "jamais"}</div>
     <div class="row wrap"><button class="btn" data-act="exportData">${ico("down")} Sauvegarder</button><button class="btn ghost" data-act="exportFull">${ico("down")} Avec les vidéos</button>
-      <label class="btn ghost" style="margin:0;color:var(--text);font-size:15px">${ico("up")} Restaurer<input type="file" data-ch="importData" hidden></label></div>
+      <label class="btn ghost" style="margin:0;color:var(--text);font-size:15px">${ico("up")} Restaurer<input type="file" data-ch="importData" hidden></label>
+      <label class="btn ghost" style="margin:0;color:var(--text);font-size:15px">${ico("plus")} Ajouter une liste<input type="file" data-ch="mergeImport" hidden></label></div>
     <div class="faint" style="margin-top:8px">« Sauvegarder » : données et photos, chaque semaine. « Avec les vidéos » : de temps en temps, le fichier est lourd.</div>
     <hr><button class="btn danger" data-act="wipe">Tout effacer</button></div>
   <div class="faint" style="text-align:center;margin:20px 0">MarieMe · prototype v0.1</div>`;
@@ -2440,6 +2485,24 @@ async function importBackup(f) {
     S = normalize(data); S.settings.lastBackup = H.date; carryOver(); await persist(); bar(null); render(); toast("Sauvegarde restaurée ✓");
   } catch (err) { bar(null); toast(/quota/i.test(String(err)) ? "Plus assez d'espace sur l'appareil" : "Restauration interrompue"); }
 }
+// Ajoute des éléments (citations, bucket list, sorties, voyages) depuis un fichier, sans rien effacer
+async function mergeImport(f) {
+  let J; try { J = JSON.parse(await f.text()); if (J.app !== "marieme-ajout") throw 0; } catch (e) { toast("Ce fichier n'est pas une liste MarieMe"); return; }
+  const norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const addTo = (arr, items, mk, key = x => norm(x.title)) => { let n = 0; for (const it of items || []) { if (arr.some(x => key(x) === key(it))) continue; arr.push(mk(it)); n++; } return n; };
+  const sub = it => ({ id: uid(), title: it.title, note: it.note || "", date: "", done: it.done !== false });
+  let n = 0;
+  S.myQuotes = S.myQuotes || []; n += addTo(S.myQuotes, J.myQuotes, it => ({ ...sub(it), done: false }));
+  S.bucket = S.bucket || []; n += addTo(S.bucket, J.bucket, sub);
+  for (const [key, items] of Object.entries(J.past || {})) {
+    const lib = S.library.sport = S.library.sport || [];
+    let d = lib.find(x => x.kind === "discipline" && norm(x.title).startsWith(norm(key).slice(0, 5)));
+    if (!d) { d = { id: uid(), kind: "discipline", title: key, goals: [], gear: [], photos: [] }; lib.push(d); }
+    d.past = d.past || []; n += addTo(d.past, items, sub);
+  }
+  n += addTo(S.travel.trips, J.trips, it => ({ id: uid(), title: it.title, place: it.place || "", year: it.year || "", start: "", end: "", note: "", photos: [], links: [], done: true }), x => norm(x.title) + "|" + norm(x.place));
+  save(); toast(`${n} élément${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} ✓`);
+}
 function backupBanner() {
   if (!KEY) return "";
   const lb = S.settings.lastBackup, n = lb ? Math.round((parse(today()) - parse(lb)) / 864e5) : null;
@@ -2554,6 +2617,9 @@ const ACT = {
   newRech: () => openSheet(rechForm()),
   editRech: el => openSheet(rechForm((S.research || []).find(x => x.id === el.dataset.id))),
   delRech: async el => { if (!(await ask("Supprimer cette fiche ?", "Supprimer"))) return; S.research = S.research.filter(x => x.id !== el.dataset.id); closeSheet(); save(); },
+  openQuotes: () => { V.cat = "devperso"; V.disc = null; V.mType = "citations"; render(); window.scrollTo(0, 0); },
+  qAll: () => { V.qAll = !V.qAll; render(); },
+  bkAll: () => { V.bkAll = !V.bkAll; render(); },
   openVocab: () => { V.cat = "devperso"; V.disc = null; V.vocAll = false; render(); setTimeout(() => document.getElementById("vocab")?.scrollIntoView({ block: "start" }), 50); },
   knowWord: el => { const x = S.vocab.find(i => i.id === el.dataset.id); if (x) { x.known = !x.known; if (x.known) toast("Un mot de plus dans ton vocabulaire"); save(); } },
   vocAll: () => { V.vocAll = !V.vocAll; render(); },
@@ -2829,6 +2895,7 @@ document.addEventListener("change", async e => {
     form.libId.value = it ? it.id : ""; $("#addLibRow").hidden = !!it;
     if (it) { form.title.value = it.title; form.duration.value = it.duration || ""; form.cat.value = cat; form.kind.value = "activite"; }
   }
+  else if (k === "mergeImport") { const f = el.files[0]; el.value = ""; if (f) await mergeImport(f); }
   else if (k === "importData") { const f = el.files[0]; el.value = ""; if (f) await importBackup(f); }
 });
 function collectItem(form) {
@@ -2998,7 +3065,7 @@ function showLock(rec) {
 }
 function start() {
   try { navigator.storage?.persist?.(); } catch (e) {}   // demande au navigateur de ne pas effacer les données
-  $("#tabs").hidden = false; if (carryOver() | archiveSavoir() | archiveWord()) save(false); render();
+  $("#tabs").hidden = false; if (carryOver() | archiveSavoir() | archiveWord() | archiveQuote()) save(false); render();
   setTimeout(() => mediaMaintenance().catch(() => {}), 1500); }
 async function boot() {
   if (!DB.db) await DB.open();
