@@ -1963,6 +1963,11 @@ function quotesBlock() {
       + (L.length > 8 ? `<button class="btn ghost sm" style="margin-top:8px" data-act="qAll">${V.qAll ? "Voir moins" : `Tout voir (${L.length})`}</button>` : "")
       : `<div class="empty">Chaque citation du jour est rangée ici.</div>`}</div>`;
 }
+function quoteForm() {
+  return `<form data-form="saveMyQuote"><div class="row between"><h2 style="margin:0">Nouvelle citation</h2><button type="button" class="x" data-act="closeSheet">×</button></div>
+    <label>Citation</label><textarea name="q" required rows="3"></textarea><label>Source (film, livre, personne…)</label><input name="src">
+    <div class="row" style="margin-top:16px"><span class="grow"></span><button class="btn">Enregistrer</button></div></form>`;
+}
 function researchBlock() {
   const L = allRech(), nR = L.filter(r => S.rechRead?.[r.id]).length;
   return `<div class="card"><div class="sec-h"><h2>${ico("search")} Recherches</h2><button class="btn ghost sm" data-act="newRech">${ico("plus")} Fiche</button></div>
@@ -2012,7 +2017,7 @@ function mediaForm(m) {
   return `<form data-form="saveMedia">
     <div class="row between"><h2 style="margin:0">${m.id ? "Modifier" : "Ajouter"}</h2><button type="button" class="x" data-act="closeSheet">×</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-      <div><label>Type</label><select name="type">${Object.entries(MTYPES).map(([k, n]) => `<option value="${k}" ${m.type === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <div><label>Type</label><select name="type" data-ch="mediaType">${Object.entries(MTYPES).map(([k, n]) => `<option value="${k}" ${m.type === k ? "selected" : ""}>${n}</option>`).join("")}${m.id ? "" : `<option value="recherche">Recherche (fiche)</option><option value="citation">Citation</option>`}</select></div>
       <div><label>Statut</label><select name="status">${Object.entries(MSTATUS).map(([k, n]) => `<option value="${k}" ${m.status === k ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
     <label>Titre</label><input name="title" required value="${esc(m.title || "")}">
     <label>Auteur·rice / réalisation / artiste</label><input name="author" value="${esc(m.author || "")}">
@@ -2597,7 +2602,8 @@ const ACT = {
   delMeal: async el => { if (!(await ask("Supprimer ce repas ?", "Supprimer"))) return; S.health.meals = S.health.meals.filter(x => x.id !== el.dataset.id); save(); },
   mType: el => { V.mType = el.dataset.k; render(); },
   mStatus: el => { V.mStatus = el.dataset.k; render(); },
-  newMedia: () => { draftSeance = { photos: [] }; openSheet(mediaForm({ type: V.mType !== "all" ? V.mType : "livre", status: "todo" })); },
+  newMedia: () => { if (V.mType === "recherche") return openSheet(rechForm()); if (V.mType === "citations") return openSheet(quoteForm());
+    draftSeance = { photos: [] }; openSheet(mediaForm({ type: MTYPES[V.mType] ? V.mType : "livre", status: "todo" })); },
   mediaSession: el => eventSheet(today(), { cat: "devperso", libId: "m:" + el.dataset.id, kind: "activite" }),
   openMedia: el => { V.media = el.dataset.id; openSheet(mediaDetail(S.media.find(m => m.id === el.dataset.id))); },
   editMedia: el => { const m = S.media.find(x => x.id === el.dataset.id); draftSeance = { photos: [...(m.photos || [])], base: m }; openSheet(mediaForm(m)); },
@@ -2895,6 +2901,7 @@ document.addEventListener("change", async e => {
     form.libId.value = it ? it.id : ""; $("#addLibRow").hidden = !!it;
     if (it) { form.title.value = it.title; form.duration.value = it.duration || ""; form.cat.value = cat; form.kind.value = "activite"; }
   }
+  else if (k === "mediaType") { if (el.value === "recherche") openSheet(rechForm()); else if (el.value === "citation") openSheet(quoteForm()); }
   else if (k === "mergeImport") { const f = el.files[0]; el.value = ""; if (f) await mergeImport(f); }
   else if (k === "importData") { const f = el.files[0]; el.value = ""; if (f) await importBackup(f); }
 });
@@ -2944,6 +2951,9 @@ document.addEventListener("submit", async e => {
     const fd = Object.fromEntries(new FormData(form).entries()), b = draftSeance.base;
     const m = b || { id: uid() }; Object.assign(m, { date: fd.date, type: fd.type, desc: fd.desc, mood: Number(fd.mood) || null, photos: draftSeance.photos });
     if (!b) S.health.meals.push(m); closeSheet(); save();
+  } else if (k === "saveMyQuote") {
+    const fd = Object.fromEntries(new FormData(form).entries()); (S.myQuotes = S.myQuotes || []).push({ id: uid(), title: fd.q.trim(), note: (fd.src || "").trim(), date: "", done: false });
+    V.cat = "devperso"; V.mType = "citations"; closeSheet(); save(); toast("Citation ajoutée ✓");
   } else if (k === "saveRech") {
     const fd = Object.fromEntries(new FormData(form).entries()); S.research = S.research || [];
     let r = S.research.find(x => x.id === form.dataset.id); if (!r) { r = { id: uid(), date: today() }; S.research.push(r); }
