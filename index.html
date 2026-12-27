@@ -671,6 +671,131 @@ const VOCAB = [
  { w: "Arcanes", n: "nom masculin pluriel", d: "Secrets, mystères d'un domaine réservé aux initiés.", ex: "Elle découvre les arcanes de l'électronique." },
  { w: "Procrastination", n: "nom féminin", d: "Tendance à remettre à plus tard ce qu'on pourrait faire tout de suite.", ex: "La to-do qui glisse au lendemain combat la procrastination." },
 ];
+const QUOTES = [
+ ["Connais-toi toi-même.", "Inscription du temple de Delphes"],
+ ["Il n'y a pas de vent favorable pour celui qui ne sait pas où il va.", "Sénèque"],
+ ["Ce ne sont pas les choses qui troublent les hommes, mais les jugements qu'ils portent sur ces choses.", "Épictète"],
+ ["Un voyage de mille lieues commence toujours par un premier pas.", "Laozi"],
+ ["Il faut cultiver notre jardin.", "Voltaire"],
+ ["Le premier principe est de ne pas te tromper toi-même, et tu es la personne la plus facile à tromper.", "Richard Feynman"],
+ ["On ne se baigne jamais deux fois dans le même fleuve.", "Héraclite"],
+ ["Le cœur a ses raisons que la raison ne connaît point.", "Blaise Pascal"],
+ ["On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.", "Antoine de Saint-Exupéry"],
+ ["Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.", "Sénèque"],
+ ["Il faut imaginer Sisyphe heureux.", "Albert Camus"],
+ ["L'âme se teint de la couleur de ses pensées.", "Marc Aurèle"],
+ ["Le hasard ne favorise que les esprits préparés.", "Louis Pasteur"],
+ ["Celui qui sait se contenter est riche.", "Laozi"],
+ ["Deviens ce que tu es.", "Pindare"],
+ ["Ce que l'on conçoit bien s'énonce clairement.", "Nicolas Boileau"],
+ ["La mort n'est rien pour nous.", "Épicure"],
+ ["Je pense, donc je suis.", "René Descartes"],
+ ["Rien dans la vie n'est à craindre, tout est à comprendre.", "Marie Curie"],
+ ["Hâte-toi lentement.", "Auguste"],
+ ["L'imagination est plus importante que le savoir.", "Albert Einstein"],
+ ["On ne naît pas femme : on le devient.", "Simone de Beauvoir"],
+ ["Exige beaucoup de toi-même et attends peu des autres.", "Confucius"],
+ ["Que sais-je ?", "Michel de Montaigne"],
+ ["Science sans conscience n'est que ruine de l'âme.", "François Rabelais"],
+ ["Ce n'est pas que nous ayons peu de temps, c'est que nous en perdons beaucoup.", "Sénèque"],
+ ["Le génie est fait d'un pour cent d'inspiration et de quatre-vingt-dix-neuf pour cent de transpiration.", "Thomas Edison"],
+ ["La lecture est une amitié.", "Marcel Proust"],
+ ["Rien de grand ne s'est accompli dans le monde sans passion.", "Hegel"],
+ ["La valeur n'attend point le nombre des années.", "Pierre Corneille"],
+ ["Qui veut voyager loin ménage sa monture.", "Jean Racine"],
+ ["Ce qui ne me tue pas me rend plus fort.", "Friedrich Nietzsche"],
+ ["Aie le courage de te servir de ton propre entendement.", "Emmanuel Kant"],
+ ["L'homme n'est qu'un roseau, le plus faible de la nature ; mais c'est un roseau pensant.", "Blaise Pascal"],
+ ["La nature ne fait rien en vain.", "Aristote"],
+ ["Le vrai voyage de découverte ne consiste pas à chercher de nouveaux paysages, mais à avoir de nouveaux yeux.", "D'après Marcel Proust"],
+ ["La vie est courte, l'art est long.", "Hippocrate"],
+ ["L'homme est condamné à être libre.", "Jean-Paul Sartre"],
+ ["Le temps est un grand maître ; le malheur est qu'il tue ses élèves.", "Hector Berlioz"],
+ ["Mieux vaut allumer une bougie que maudire l'obscurité.", "Proverbe chinois"],
+ ["Je suis de ceux qui pensent que la science est d'une grande beauté.", "Marie Curie"],
+ ["Pendant qu'on attend de vivre, la vie passe.", "Sénèque"],
+ ["Rien ne se perd, rien ne se crée, tout se transforme.", "D'après Antoine Lavoisier"],
+ ["Rien n'est plus souple que l'eau, et pourtant rien ne la surpasse pour vaincre ce qui est dur.", "Laozi"],
+ ["La gratitude est la mémoire du cœur.", "Jean-Baptiste Massieu"],
+];
+// Fiches « Recherches » (méthode Feynman : simple, imagé, puis l'essentiel, des exemples, et une phrase pour retenir)
+const RECH = [
+ { id: "stoicisme", t: "Le stoïcisme", tag: "Philosophie",
+   simple: "Imagine que tu es dans un bateau. Tu ne commandes pas le vent, mais tu commandes ta voile. Le stoïcisme, c'est l'art de mettre toute ton énergie sur la voile, et aucune à râler contre le vent.",
+   sec: [
+    ["D'où ça vient", ["Fondé vers 300 av. J.-C. à Athènes par Zénon de Citium, qui enseignait sous un portique peint (la « stoa », d'où le nom).", "Trois grands auteurs romains : Sénèque (conseiller de Néron), Épictète (ancien esclave) et Marc Aurèle (empereur)."]],
+    ["Les idées clés", ["La dichotomie du contrôle (Épictète) : certaines choses dépendent de nous (nos jugements, nos choix, nos actes), d'autres non (la météo, l'avis des autres, le passé).", "Ce qui nous trouble, ce ne sont pas les événements, mais le jugement que nous portons sur eux.", "Le seul vrai bien est la vertu : sagesse, courage, justice et tempérance. Argent, réputation et confort sont « indifférents » : agréables, mais pas essentiels.", "Vivre en accord avec la nature, c'est-à-dire en être humain raisonnable et solidaire des autres."]],
+    ["Les exercices", ["La préméditation des maux : imaginer à l'avance ce qui peut mal tourner, pour ne pas être pris au dépourvu.", "L'examen du soir (Sénèque) : qu'ai-je bien fait aujourd'hui ? qu'est-ce que je peux améliorer ?", "La vue d'en haut : prendre de la hauteur pour relativiser un souci.", "Aimer ce qui arrive (Nietzsche l'appellera « amor fati ») : accueillir l'événement plutôt que le subir."]]],
+   ex: ["Ta sortie splitboard est annulée à cause du risque d'avalanche : la neige ne dépend pas de toi, ta réaction et ton plan B, si.", "Quelqu'un te critique : tu ne contrôles pas sa parole, mais tu choisis de la prendre comme une information, pas comme une blessure."],
+   me: ["Avant de t'inquiéter, demande-toi : est-ce que ça dépend de moi ?", "Ton « Mon ressenti » du soir peut servir d'examen stoïcien."],
+   one: "Change ce qui dépend de toi, accepte le reste, et ne te trompe pas de catégorie." },
+ { id: "epicurisme", t: "L'épicurisme", tag: "Philosophie",
+   simple: "Contrairement à ce qu'on croit, un épicurien n'est pas un fêtard. C'est quelqu'un qui cherche le bonheur le plus simple et le plus stable : un repas entre amis, un esprit tranquille, un corps qui ne souffre pas.",
+   sec: [
+    ["D'où ça vient", ["Fondé par Épicure (341-270 av. J.-C.) dans un jardin à Athènes : son école s'appelait « le Jardin », ouverte aux femmes et aux esclaves.", "Le poète romain Lucrèce l'a popularisé dans « De la nature des choses »."]],
+    ["Les idées clés", ["Le but de la vie est le plaisir, mais compris comme absence de trouble de l'âme (ataraxie) et absence de douleur du corps (aponie).", "Trois sortes de désirs : naturels et nécessaires (manger, dormir, être en sécurité, l'amitié), naturels mais pas nécessaires (un plat raffiné), ni naturels ni nécessaires (gloire, richesse sans fin). Seuls les premiers rendent vraiment heureux.", "Le « quadruple remède » : ne pas craindre les dieux, ne pas craindre la mort (« la mort n'est rien pour nous » : quand elle est là, nous ne sommes plus), le bien est facile à obtenir, la douleur est supportable.", "L'amitié est le plus grand des biens."]],
+    ["Ce qu'on confond souvent", ["Un épicurien calcule : il renonce à un plaisir qui causerait plus de peine ensuite (trop de vin = mal de tête).", "Il préfère la simplicité, parce qu'un bonheur qui dépend de peu est difficile à perdre."]]],
+   ex: ["Un bivouac avec une soupe chaude et une amie : plaisir naturel et nécessaire, presque gratuit, énorme satisfaction.", "Acheter le dernier téléphone pour impressionner : désir vain, le plaisir s'évapore vite et en appelle un autre."],
+   me: ["Avant un achat, classe le désir dans l'une des trois catégories.", "Note les petits plaisirs simples de ta journée dans ton ressenti."],
+   one: "Le bonheur, c'est un esprit tranquille et des désirs simples, partagés avec des amis." },
+ { id: "taoisme", t: "Le taoïsme", tag: "Philosophie",
+   simple: "Regarde une rivière : elle ne force jamais, elle contourne les rochers, et pourtant elle finit par creuser des canyons. Le taoïsme te propose de vivre comme l'eau : souple, naturelle, sans lutter inutilement.",
+   sec: [
+    ["D'où ça vient", ["Chine antique. Le texte fondateur, le « Tao Te King » (Daodejing), est attribué à Laozi (Lao-tseu), un sage dont l'existence est incertaine.", "Autre grand texte : le « Zhuangzi », plein d'histoires et d'humour."]],
+    ["Les idées clés", ["Le Tao, « la Voie », est le principe qui fait tourner l'univers. On ne peut pas le définir avec des mots : « Le Tao qu'on peut nommer n'est pas le Tao éternel. »", "Le wu wei, « non-agir » : non pas ne rien faire, mais agir sans forcer, au bon moment, dans le sens des choses.", "Le yin et le yang : deux forces opposées et complémentaires (ombre/lumière, repos/action) qui s'équilibrent et se transforment l'une en l'autre.", "La simplicité et le naturel : se contenter de peu, revenir à l'essentiel. « Celui qui sait se contenter est riche. »"]]],
+   ex: ["En poudreuse, tu skies mieux en suivant la pente qu'en luttant contre elle : c'est du wu wei.", "Après une grosse période d'entraînement (yang), une semaine de repos (yin) n'est pas une faiblesse, c'est l'équilibre."],
+   me: ["Quand quelque chose résiste, demande-toi : est-ce que je force au mauvais moment ?", "Observe tes cycles d'énergie : le taoïsme rejoint l'idée d'écouter les phases de ton corps."],
+   one: "Agir comme l'eau : souple, patiente, et pourtant irrésistible." },
+ { id: "nudges", t: "Nudges et sludges", tag: "Psychologie & société",
+   simple: "Un nudge, c'est un petit coup de coude qui t'aide à faire le bon choix sans rien t'interdire : comme mettre les fruits à hauteur des yeux à la cantine. Un sludge, c'est l'inverse : de la « boue » administrative qui te ralentit, comme un abonnement qu'on ne peut résilier qu'en envoyant un courrier.",
+   sec: [
+    ["D'où ça vient", ["Le mot « nudge » a été popularisé par l'économiste Richard Thaler et le juriste Cass Sunstein dans leur livre « Nudge » (2008). Thaler a reçu le prix Nobel d'économie en 2017.", "Sunstein a ensuite consacré un livre aux sludges (2021)."]],
+    ["Les idées clés", ["Nous ne choisissons pas toujours de façon rationnelle : la présentation des options, l'ordre, l'option par défaut influencent nos décisions. C'est « l'architecture du choix ».", "Un nudge modifie cette architecture pour aider les gens à faire ce qui est bon pour eux, tout en laissant la liberté de choisir autrement.", "Un sludge est une friction inutile : formulaires interminables, démarches compliquées, délais. Il décourage, parfois volontairement.", "L'option par défaut est le nudge le plus puissant : la plupart des gens ne la changent jamais."]]],
+   ex: ["Nudge : l'inscription automatique à l'épargne retraite, avec possibilité de se désinscrire, fait fortement grimper le taux d'épargne.", "Nudge : la petite mouche dessinée dans les urinoirs de l'aéroport d'Amsterdam, pour mieux viser.", "Sludge : une aide sociale à laquelle on a droit mais qu'on ne demande pas, à cause d'un dossier trop complexe."],
+   me: ["Nudge-toi toi-même : prépare ta tenue de sport la veille, pose une gourde sur ton bureau.", "Sludge volontaire : déconnecte-toi d'une appli ou range ton téléphone dans une autre pièce pour rendre la distraction plus difficile."],
+   one: "On peut organiser son environnement pour que le bon choix soit le plus facile." },
+ { id: "kahneman", t: "Les biais cognitifs selon Kahneman", tag: "Psychologie",
+   simple: "Ton cerveau a deux pilotes. Le premier est rapide et automatique : il te fait éviter un ballon sans réfléchir. Le second est lent et réfléchi : il calcule 17 × 24. Le pilote rapide décide presque tout, et il prend des raccourcis qui nous font parfois nous tromper. Ces erreurs prévisibles, ce sont les biais cognitifs.",
+   sec: [
+    ["D'où ça vient", ["Daniel Kahneman et Amos Tversky, psychologues, ont étudié ces raccourcis à partir des années 1970. Kahneman a reçu le prix Nobel d'économie en 2002.", "Son livre « Système 1 / Système 2 : les deux vitesses de la pensée » (2011) les rend accessibles à tous."]],
+    ["Les deux systèmes", ["Système 1 : rapide, intuitif, émotionnel, sans effort. Excellent pour la vie quotidienne, mais facile à tromper.", "Système 2 : lent, logique, demande de l'effort et de l'attention. Il est paresseux et valide souvent les intuitions du système 1 sans vérifier."]],
+    ["Les biais les plus connus", ["L'ancrage : un premier chiffre influence nos estimations. Un article « barré à 200 € » nous fait trouver 120 € raisonnable.", "La disponibilité : on juge un risque d'après les exemples qui viennent facilement en tête. Après un crash médiatisé, l'avion paraît plus dangereux que la voiture.", "L'aversion à la perte : perdre 100 € fait environ deux fois plus mal que gagner 100 € ne fait plaisir.", "L'effet de cadrage : « 90 % de survie » rassure plus que « 10 % de mortalité », alors que c'est la même chose.", "La représentativité : on se fie à un stéréotype plutôt qu'aux probabilités.", "L'erreur de planification : on sous-estime presque toujours le temps nécessaire à un projet.", "L'excès de confiance : on croit en savoir plus qu'on n'en sait."]]],
+   ex: ["Ton projet mécatro « fini ce week-end » qui prend un mois : erreur de planification.", "Garder un matériel inutile parce qu'il a coûté cher : aversion à la perte."],
+   me: ["Pour une décision importante, ralentis volontairement : tu donnes la main au système 2.", "Pour estimer un projet, regarde combien de temps ont pris tes projets précédents, pas ton intuition."],
+   one: "Notre intuition est rapide et utile, mais elle se trompe de façon prévisible : le savoir aide à la corriger." },
+ { id: "darkpatterns", t: "Les dark patterns", tag: "Numérique",
+   simple: "Un dark pattern, c'est un piège caché dans une interface : un bouton placé pour que tu cliques sans le vouloir, une case déjà cochée, un compte à rebours qui te presse. Le site n'est pas mal fait par hasard : il est conçu pour te faire faire ce qui l'arrange, lui.",
+   sec: [
+    ["D'où ça vient", ["Le terme a été inventé en 2010 par le designer britannique Harry Brignull, qui parle aujourd'hui de « deceptive patterns » (interfaces trompeuses).", "C'est le cousin numérique du sludge : une friction ou une manipulation au service de l'entreprise."]],
+    ["Les pièges les plus courants", ["Le « piège à cafards » : s'abonner en un clic, résilier en dix étapes cachées.", "La fausse urgence : « plus que 2 chambres ! », comptes à rebours qui se relancent.", "Le « confirmshaming » : le bouton de refus culpabilisant, du type « Non merci, je n'aime pas les bonnes affaires ».", "Les coûts cachés : des frais qui n'apparaissent qu'à la dernière étape du paiement.", "Les cases pré-cochées et les bannières de cookies où « Tout accepter » est énorme et « Refuser » minuscule.", "L'essai gratuit qui se transforme en abonnement payant sans rappel."]],
+    ["Ce que dit la loi", ["En Europe, le RGPD exige un consentement libre et éclairé, et le règlement sur les services numériques (DSA) interdit aux plateformes en ligne les interfaces qui trompent ou manipulent les utilisateurs."]]],
+   ex: ["Un site de réservation qui affiche « 12 personnes regardent ce logement » pour te presser.", "Une appli qui cache le bouton « Se désabonner » en gris clair tout en bas."],
+   me: ["Quand une page te presse, c'est souvent un signal pour ralentir.", "Note dans ton agenda la fin de chaque essai gratuit."],
+   one: "Quand une interface te pousse fort dans une direction, demande-toi à qui ça profite." },
+ { id: "proteus", t: "L'effet Proteus", tag: "Psychologie",
+   simple: "Dans un jeu vidéo, si on te donne un avatar grand et beau, tu te mets, sans le savoir, à te comporter avec plus d'assurance, même dans la vraie conversation qui suit. Ton apparence, même virtuelle, change la façon dont tu agis.",
+   sec: [
+    ["D'où ça vient", ["Nommé d'après Protée, dieu grec capable de changer de forme.", "Décrit en 2007 par Nick Yee et Jeremy Bailenson, chercheurs à l'université Stanford, à partir d'expériences en réalité virtuelle."]],
+    ["Les idées clés", ["Les participants qui avaient un avatar jugé plus attirant se rapprochaient davantage des autres et se confiaient plus.", "Ceux qui avaient un avatar plus grand négociaient de façon plus ferme, et l'effet pouvait se prolonger un peu ensuite, hors du monde virtuel.", "Explication : nous déduisons qui nous sommes en observant notre propre image, puis nous agissons en cohérence avec elle.", "Une idée proche, la « cognition vêtue » : porter une blouse présentée comme celle d'un médecin améliorerait l'attention. Ces résultats sont plus discutés, certaines études n'ayant pas été répliquées."]]],
+   ex: ["Enfiler ta tenue de sport te met déjà dans un état d'esprit d'action.", "Une photo de profil où tu te sens forte peut changer ta façon d'interagir en ligne."],
+   me: ["Choisis consciemment l'image que tu te donnes : tenue, avatar, photo du jour.", "S'habiller « en mode projet » peut aider à se lancer dans une séance de mécatro."],
+   one: "L'image que tu te donnes finit par influencer la personne que tu es." },
+ { id: "franklin", t: "L'effet Benjamin Franklin", tag: "Psychologie",
+   simple: "On pense qu'on rend service aux gens qu'on aime. C'est vrai, mais l'inverse aussi : quand on rend service à quelqu'un, on se met à l'apprécier davantage. Demander un petit service peut donc rapprocher, même d'un rival.",
+   sec: [
+    ["D'où ça vient", ["Benjamin Franklin raconte dans son autobiographie qu'un député le traitait avec hostilité. Plutôt que de le flatter, il lui a demandé de lui prêter un livre rare. L'homme a accepté, et est ensuite devenu un ami fidèle.", "Une étude de Jon Jecker et David Landy (1969) a observé l'effet : les participants appréciaient davantage un chercheur après lui avoir rendu service."]],
+    ["Les idées clés", ["L'explication la plus courante est la dissonance cognitive (Leon Festinger, 1957) : nous n'aimons pas que nos actes contredisent nos pensées.", "Si j'aide quelqu'un, mon cerveau se dit : « je l'aide, donc je dois l'apprécier », et ajuste mes sentiments.", "Demander un service est aussi une marque de confiance et de respect, ce qui flatte la personne.", "Ça marche avec de petits services : un conseil, un prêt, un avis. Une demande trop lourde produit l'effet inverse."]]],
+   ex: ["Demander conseil à un collègue distant sur son domaine d'expertise.", "Demander à un groupe de splitboard de te recommander un itinéraire pour engager le contact."],
+   me: ["Pour créer du lien, ose demander de petits services ou des conseils.", "Remercie ensuite sincèrement : la relation se construit dans l'échange."],
+   one: "On aime ceux qu'on aide : demander un petit service, c'est ouvrir une porte." },
+];
+function quoteOfDay(t) {
+  S.picks = S.picks || {}; const p = S.picks[t] = S.picks[t] || {};
+  let q = p.q && QUOTES.find(x => x[0] === p.q);
+  if (!q) { const seen = new Map(); Object.entries(S.picks).sort().forEach(([d, x]) => d !== t && x.q && seen.set(x.q, 1)); q = pickNew(QUOTES, x => x[0], seen); p.q = q[0]; clearTimeout(saveT); saveT = setTimeout(persist, 250); }
+  return q;
+}
+const quoteCard = (t, extra = "") => { const [q, a] = quoteOfDay(t); return `<div class="card savoir"><span class="tag">Citation du jour</span><p style="font-size:18px;line-height:1.45;margin:8px 0 6px">« ${esc(q)} »</p><div class="faint">— ${esc(a)}</div>${extra}</div>`; };
 function wordOfDay(t) {
   S.picks = S.picks || {}; const p = S.picks[t] = S.picks[t] || {};
   let v = p.v && VOCAB.find(x => x.w === p.v);
@@ -904,7 +1029,7 @@ function defaults() {
     v: 1,
     profile: { name: "", birth: "", height: "", weight: "", goalSteps: 8000, goalSleep: 8, goalTraining: 30, goalWater: 2000, cycleLen: 28 },
     settings: { theme: "dark", autoLock: 5 },
-    days: {}, todos: [], events: [], cycle: { days: [] }, library: {}, savoir: {}, vocab: [], picks: {},
+    days: {}, todos: [], events: [], cycle: { days: [] }, library: {}, savoir: {}, vocab: [], picks: {}, research: [], rechRead: {},
     life: { projects: [], wishes: [], strengths: [], weaknesses: [], evolutions: [] }, health: { meals: [], goals: [], shop: [] }, media: [], ideas: [], learn: { fiches: [] }, travel: { trips: [], wishes: [], moments: [] },
   };
 }
@@ -1171,8 +1296,7 @@ function viewHome() {
     <div class="faint" style="margin-top:8px">${nRead} savoir${nRead > 1 ? "s" : ""} appris au total · retrouve-les tous dans Culture générale</div>
   </div>
 
-  ${(() => { const qs = S.media.flatMap(m => (m.quotes || []).map(q => ({ ...q, m }))); if (!qs.length) return ""; const q = qs[Math.floor(Date.now() / 86400000) % qs.length];
-    return `<div class="card savoir"><span class="tag">Citation du jour</span><p style="font-size:17px;line-height:1.45;margin:8px 0 4px">« ${esc(q.title)} »</p><div class="faint">${esc(q.m.title)}${q.m.author ? " · " + esc(q.m.author) : ""}</div></div>`; })()}
+  ${quoteCard(t)}
   <div class="row between"><div class="eyebrow">Mon espace</div></div>
   <div class="cats" data-sortbox="cats">${ordered(CATS, S.settings.catOrder).map(c => `<button class="cat" data-act="openCat" data-k="${c.id}" data-sort="${c.id}">
     <div class="ibox">${ico(c.icon)}</div><div class="n">${c.name}</div><div class="c">${catCount(c)}</div></button>`).join("")}</div>
@@ -1796,6 +1920,32 @@ function ideaSheet(x) {
       <button type="submit" name="go" value="save" class="btn ghost">Enregistrer</button><button type="submit" name="go" value="fiche" class="btn">Je commence → fiche</button></div>
     <div class="faint" style="margin-top:8px">« Je commence » crée la fiche (en cours) avec cette image en couverture et la retire du mur.</div></form>`;
 }
+// Recherches : fiches thématiques (prêtes + les tiennes)
+const allRech = () => [...RECH.map(r => ({ ...r, builtin: true })), ...(S.research || [])];
+function researchBlock() {
+  const L = allRech(), nR = L.filter(r => S.rechRead?.[r.id]).length;
+  return `<div class="card"><div class="sec-h"><h2>${ico("search")} Recherches</h2><button class="btn ghost sm" data-act="newRech">${ico("plus")} Fiche</button></div>
+    <div class="faint" style="margin:-4px 0 8px">${L.length} fiches · ${nR} lue${nR > 1 ? "s" : ""}</div>
+    ${L.map(r => `<div class="item" data-act="openRech" data-id="${r.id}"><div class="ibox">${ico(r.builtin ? "bulb" : "pen")}</div><div class="grow"><div class="t">${esc(r.t)}</div><div class="s">${esc(r.tag || "")}</div></div>${S.rechRead?.[r.id] ? `<span class="badge">✓ Lue</span>` : ""}</div>`).join("")}</div>`;
+}
+function rechSheet(r) {
+  const li = a => `<ul style="margin:6px 0 0;padding-left:20px;line-height:1.5">${a.map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul>`;
+  const h = x => `<h3 style="margin:18px 0 2px;font-size:16px">${x}</h3>`;
+  const body = r.builtin
+    ? `<div class="card" style="background:var(--card2);margin:12px 0 0;padding:14px"><div class="tag" style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hl)">En mots simples</div><p style="margin:6px 0 0;line-height:1.5">${esc(r.simple)}</p></div>
+       ${r.sec.map(([tt, a]) => h(tt) + li(a)).join("")}${h("Exemples")}${li(r.ex)}${h("Pour moi")}${li(r.me)}
+       <div class="card" style="margin:18px 0 0;padding:14px;border-color:var(--hl)"><b>En une phrase :</b> ${esc(r.one)}</div>`
+    : `<div style="margin-top:10px;line-height:1.5">${(r.body || "").split("\n").map(l => /^\s*[-•*]\s+/.test(l) ? `<div style="padding-left:16px;text-indent:-12px;margin:3px 0">• ${esc(l.replace(/^\s*[-•*]\s+/, ""))}</div>` : l.trim() ? `<p style="margin:8px 0">${esc(l)}</p>` : "").join("")}</div>`;
+  return `<div class="row between"><div><div class="faint">${esc(r.tag || "Recherche")}</div><h2 style="margin:2px 0 0">${esc(r.t)}</h2></div><button class="x" data-act="closeSheet">×</button></div>${body}
+    <div class="row" style="margin-top:16px;gap:8px">${r.builtin ? "" : `<button class="btn ghost sm" data-act="editRech" data-id="${r.id}">Modifier</button>`}<span class="grow"></span><button class="btn sm ${S.rechRead?.[r.id] ? "ghost" : "hl"}" data-act="readRech" data-id="${r.id}">${S.rechRead?.[r.id] ? "✓ Lue" : "J'ai lu"}</button></div>`;
+}
+function rechForm(r) {
+  r = r || { id: "", t: "", tag: "", body: "" };
+  return `<form data-form="saveRech" data-id="${r.id}"><div class="row between"><h2 style="margin:0">${r.id ? "Modifier la fiche" : "Nouvelle fiche"}</h2><button type="button" class="x" data-act="closeSheet">×</button></div>
+    <label>Thème</label><input name="t" required value="${esc(r.t)}"><label>Catégorie (philosophie, psychologie…)</label><input name="tag" value="${esc(r.tag || "")}">
+    <label>Contenu</label><textarea name="body" rows="10" placeholder="Une idée par ligne. Commence par « - » pour une puce.">${esc(r.body || "")}</textarea>
+    <div class="row" style="margin-top:16px">${r.id ? `<button type="button" class="btn danger" data-act="delRech" data-id="${r.id}">Supprimer</button>` : ""}<span class="grow"></span><button class="btn">Enregistrer</button></div></form>`;
+}
 function viewMedia() {
   let list = S.media.filter(m => (V.mType === "all" || m.type === V.mType) && (V.mStatus === "all" || m.status === V.mStatus));
   list.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
@@ -1803,18 +1953,17 @@ function viewMedia() {
   const qd = quotes.length ? quotes[Math.floor(Date.now() / 86400000) % quotes.length] : null;
   const legacy = (S.library.devperso || []);
   return `${catHeader(CAT.devperso, `<button class="btn sm hl" data-act="newMedia">${ico("plus")} Ajouter</button>`)}
-  ${qd ? `<div class="card"><div class="tag" style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--hl)">Citation du jour</div>
-    <p style="font-size:18px;line-height:1.45;margin:8px 0">« ${esc(qd.title)} »</p><div class="faint">${esc(qd.m.title)}${qd.m.author ? " · " + esc(qd.m.author) : ""}${qd.note ? " · " + esc(qd.note) : ""}</div>
-    <div class="faint" style="margin-top:6px">${quotes.length} citation${quotes.length > 1 ? "s" : ""} dans ta bibliothèque</div></div>` : ""}
+  ${quoteCard(today(), quotes.length ? `<div class="faint" style="margin-top:6px">Et ${quotes.length} citation${quotes.length > 1 ? "s" : ""} notée${quotes.length > 1 ? "s" : ""} dans tes livres et films</div>` : "")}
   ${ideasBlock()}
   ${vocabBlock()}
   <div class="row wrap" style="gap:6px;margin:14px 0 6px">
     <span class="chip ${V.mType === "all" ? "on" : ""}" data-act="mType" data-k="all">Tout</span>
     ${Object.entries(MTYPES).map(([k, n]) => `<span class="chip ${V.mType === k ? "on" : ""}" data-act="mType" data-k="${k}">${n}s</span>`).join("")}
+    <span class="chip ${V.mType === "recherche" ? "on" : ""}" data-act="mType" data-k="recherche">Recherches</span>
   </div>
-  <div class="seg" style="margin-bottom:6px"><button class="${V.mStatus === "all" ? "on" : ""}" data-act="mStatus" data-k="all">Tous</button>${Object.entries(MSTATUS).map(([k, n]) => `<button class="${V.mStatus === k ? "on" : ""}" data-act="mStatus" data-k="${k}">${n}</button>`).join("")}</div>
+  ${V.mType === "recherche" ? researchBlock() : `<div class="seg" style="margin-bottom:6px"><button class="${V.mStatus === "all" ? "on" : ""}" data-act="mStatus" data-k="all">Tous</button>${Object.entries(MSTATUS).map(([k, n]) => `<button class="${V.mStatus === k ? "on" : ""}" data-act="mStatus" data-k="${k}">${n}</button>`).join("")}</div>
   <div class="card">${list.length ? `<div class="gal">${list.map(m => photoTile(m.photos?.[0], m.title, `${MTYPES[m.type]}${m.author ? " · " + esc(m.author) : ""}${m.rating ? `<div>${stars(m.rating)}</div>` : ""}`, "openMedia", m.id)).join("")}</div>`
-    : `<div class="empty">Ajoute tes livres, films et séries : résumé, photos, et les citations que tu veux retenir.</div>`}</div>
+    : `<div class="empty">Ajoute tes livres, films et séries : résumé, photos, et les citations que tu veux retenir.</div>`}</div>`}
   ${legacy.length ? `<div class="eyebrow">Autres éléments</div><div class="card">${legacy.map(x => `<div class="item" data-act="editItem" data-id="${x.id}"><div class="ibox">${ico(KINDS[x.kind]?.i)}</div><div class="grow"><div style="font-weight:600">${esc(x.title)}</div><div class="faint">${KINDS[x.kind]?.n || ""}</div></div></div>`).join("")}</div>` : ""}`;
 }
 function mediaForm(m) {
@@ -2400,6 +2549,11 @@ const ACT = {
   ideasAll: () => { V.ideasAll = !V.ideasAll; render(); },
   delIdea: async el => { if (!(await ask("Retirer cette envie du mur ?", "Retirer"))) return; S.ideas = S.ideas.filter(i => i.id !== el.dataset.id); closeSheet(); save(); },
   selfieWall: () => openSheet(selfieWall()),
+  openRech: el => { const r = allRech().find(x => x.id === el.dataset.id); if (r) openSheet(rechSheet(r)); },
+  readRech: el => { S.rechRead = S.rechRead || {}; const id = el.dataset.id; if (S.rechRead[id]) delete S.rechRead[id]; else { S.rechRead[id] = today(); toast("Fiche lue ✓"); } save(); const r = allRech().find(x => x.id === id); if (r) openSheet(rechSheet(r)); },
+  newRech: () => openSheet(rechForm()),
+  editRech: el => openSheet(rechForm((S.research || []).find(x => x.id === el.dataset.id))),
+  delRech: async el => { if (!(await ask("Supprimer cette fiche ?", "Supprimer"))) return; S.research = S.research.filter(x => x.id !== el.dataset.id); closeSheet(); save(); },
   openVocab: () => { V.cat = "devperso"; V.disc = null; V.vocAll = false; render(); setTimeout(() => document.getElementById("vocab")?.scrollIntoView({ block: "start" }), 50); },
   knowWord: el => { const x = S.vocab.find(i => i.id === el.dataset.id); if (x) { x.known = !x.known; if (x.known) toast("Un mot de plus dans ton vocabulaire"); save(); } },
   vocAll: () => { V.vocAll = !V.vocAll; render(); },
@@ -2723,6 +2877,10 @@ document.addEventListener("submit", async e => {
     const fd = Object.fromEntries(new FormData(form).entries()), b = draftSeance.base;
     const m = b || { id: uid() }; Object.assign(m, { date: fd.date, type: fd.type, desc: fd.desc, mood: Number(fd.mood) || null, photos: draftSeance.photos });
     if (!b) S.health.meals.push(m); closeSheet(); save();
+  } else if (k === "saveRech") {
+    const fd = Object.fromEntries(new FormData(form).entries()); S.research = S.research || [];
+    let r = S.research.find(x => x.id === form.dataset.id); if (!r) { r = { id: uid(), date: today() }; S.research.push(r); }
+    Object.assign(r, { t: fd.t.trim(), tag: (fd.tag || "").trim(), body: fd.body || "" }); V.mType = "recherche"; save(); openSheet(rechSheet(r));
   } else if (k === "saveWord") {
     const fd = Object.fromEntries(new FormData(form).entries()); S.vocab = S.vocab || [];
     let x = S.vocab.find(i => i.id === form.dataset.id);
